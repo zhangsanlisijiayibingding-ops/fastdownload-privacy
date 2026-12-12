@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FastDownload Microsoft Edge 扩展隐私政策">
+<title>FastDownload 隐私政策</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7}
+body{max-width:860px;margin:40px auto;padding:0 22px}
+h1,h2{line-height:1.3}h1{margin-bottom:8px}
+.meta{color:gray;margin:0 0 28px}
+.notice{padding:14px 18px;border:1px solid #b7791f;border-radius:10px;margin:24px 0}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>FastDownload 隐私政策</h1>
+<p class="meta">生效日期：2026 年 12 月 12 日 · 发布者：FastDownload · 联系邮箱：zhangsanlisi5060@163.com</p>
+<p>FastDownload 是一个将用户主动选择的 HTTP/HTTPS 下载链接发送给用户自己电脑上的 aria2 下载服务的本地工具。本政策说明 Microsoft Edge 扩展如何处理信息。</p>
+<h2>1. 处理的信息</h2>
+<p>扩展在本地处理用户主动通过右键菜单选择或粘贴的下载 URL、右键来源页面地址（可作为 Referer）、本机 aria2 返回的任务名称和状态、用户下载设置，以及用户输入的 RPC Secret。若用户主动开启自动接管并授予可选的 downloads 权限，扩展还会处理新建浏览器下载的 URL 和必要状态，以执行暂停、恢复或取消操作。自动接管默认关闭。</p>
+<p>扩展不读取网页正文、表单内容、Cookies、密码或浏览器的网页访问历史，也不读取标签页列表。只有在用户开启自动接管并授予 downloads 权限后，扩展才会查询对应下载项的必要状态；不使用 cookies、history、tabs、webRequest 或 scripting 权限。</p>
+<h2>2. 信息传输</h2>
+<p>扩展通过 JSON-RPC 将下载 URL、下载参数和 RPC Secret 发送到用户电脑上的回环地址，默认是 <code>http://127.0.0.1:6800/jsonrpc</code>。扩展只允许本机回环主机，不把这些信息发送给 FastDownload 发布者、开发者服务器、分析平台或广告平台。</p>
+<p>aria2 随后直接向用户选择的目标下载服务器发起请求。目标服务器会按其正常服务记录请求信息，例如 IP 地址、请求 URL 和请求头。通过右键菜单提交时，来源页面地址可能作为 Referer 发送给目标下载服务器。</p>
+<h2>3. 本地存储与保留</h2>
+<p>RPC Secret、RPC 地址和设置，以及最近一次右键提交或自动接管的结果记录（例如 URL、任务标识、时间和错误状态），保存在 Edge 扩展本地存储中；临时去重和接管状态保存在扩展会话存储中。下载队列、会话、日志和下载文件由用户本机 aria2 与 Windows 管理，不会同步到开发者或第三方云端。保留时间取决于浏览器和本机 aria2 的配置及用户的文件管理。</p>
+<h2>4. 权限用途</h2>
+<ul>
+<li><code>contextMenus</code>：提供右键下载菜单。</li>
+<li><code>storage</code>：保存设置、RPC Secret 和临时状态。</li>
+<li>可选 <code>downloads</code>：仅在用户开启自动接管并授权后，处理新下载的必要元数据及下载状态。</li>
+<li><code>http://127.0.0.1/*</code>、<code>http://localhost/*</code>：连接本机 aria2 JSON-RPC 服务。</li>
+</ul>
+<h2>5. 第三方服务、广告和分析</h2>
+<p>扩展不包含广告、分析 SDK、遥测、追踪像素或远程执行代码。扩展本身不向第三方发送用户数据。目标下载服务器会按其自身政策处理用户发起的下载请求。</p>
+<h2>6. 安全与用户控制</h2>
+<p>建议 aria2 RPC 仅监听本机回环地址并使用独立随机 Secret。用户可以只使用手动添加和右键下载，不启用自动接管；也可以随时关闭自动接管、撤销 downloads 权限、停止 aria2 或移除扩展。</p>
+<h2>7. 联系方式</h2>
+<p>发布者名称：<strong>FastDownload</strong><br>联系邮箱：<a href="mailto:zhangsanlisi5060@163.com">zhangsanlisi5060@163.com</a></p>
+
+</body>
+</html>
