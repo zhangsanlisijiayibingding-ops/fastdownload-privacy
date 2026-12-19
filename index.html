@@ -15,7 +15,53 @@
 </head>
 <body>
 <h1>FastDownload 隐私政策</h1>
-<p class="meta">生效日期：2026 年 12 月 18 日 · 适用于 FastDownload 1.1.0（Microsoft Edge 扩展 ID <code>mfcdlgoeofmeagflclgafbfbfclbhaio</code>）· 发布者：FastDownload · 联系邮箱：<a href="mailto:zhangsanlisi5060@163.com">zhangsanlisi5060@163.com</a></p>
+<section id="v120">
+<p class="meta">生效日期：2026 年 12 月 19 日 · 适用于 FastDownload 1.2.0（Microsoft Edge 扩展 ID <code>mfcdlgoeofmeagflclgafbfbfclbhaio</code>）· 发布者：FastDownload · 联系邮箱：<a href="mailto:zhangsanlisi5060@163.com">zhangsanlisi5060@163.com</a></p>
+
+<p>FastDownload 是一个本地下载管理器的 Microsoft Edge 配套扩展：它把用户主动选择或粘贴的 HTTP/HTTPS 下载链接发送给同一台 Windows 电脑上运行的 aria2 引擎，管理本地下载历史，可选接管浏览器下载，并可为需要 API Token 的站点配置本地站点授权。FastDownload 需要用户在 Windows 上安装并运行配套的 FastDownload Windows 安装包（1.2.0 图形安装程序包含 FastDownload-patched aria2 1.37.0、本机管理组件与 Native Messaging Host）；扩展本身不包含下载引擎，也没有开发者运营的远程服务器。</p>
+
+<h2>1. 开发者不收集、不出售数据</h2>
+<p>本扩展不包含遥测、分析、广告、跟踪 SDK、追踪像素或远程执行代码，也没有开发者运营的服务器。开发者不收集、出售、出租或共享个人信息、浏览历史、下载链接、账户数据或其他用户数据。1.2.0 新增的本机 Native Messaging 仅用于连接用户自己电脑上的 FastDownload 组件，不与开发者的远程服务通信。</p>
+
+<h2>2. 本地处理与存储</h2>
+<ul>
+  <li>扩展设置、连接方式（自动/手动）、RPC 地址、RPC Secret、下载历史、自动接管临时状态以及可选的站点授权规则（包括用户输入的 API Token）仅保存在用户设备上的浏览器扩展本地存储（<code>chrome.storage.local</code> / <code>chrome.storage.session</code>）中。</li>
+  <li><strong>Native Messaging 本机通信（1.2.0 新增）：</strong>扩展使用静态 <code>nativeMessaging</code> 权限，通过 stdin/stdout 与本机安装的 <code>FastDownload.NativeHost.exe</code> 交换 JSON 消息。生产 Native Host 清单的 <code>allowed_origins</code> 只允许官方扩展 ID <code>chrome-extension://mfcdlgoeofmeagflclgafbfbfclbhaio/</code>；Host 运行时还会再次校验调用方 origin，只接受固定命令 <code>status</code>、<code>connect</code>、<code>start</code>、<code>repair</code>，不提供任意命令执行、任意文件读取或网站访问接口。该通道不读取网页正文、Cookies、浏览历史、下载文件内容或无关文件。</li>
+  <li><strong>RPC Secret 的生成、存储与使用边界：</strong>自动连接时，Native Host 只在用户本机检查本机回环 aria2 RPC 的认证状态；只有来自白名单官方扩展的 <code>connect</code> 且本机认证成功后，才会把本机回环地址（默认 <code>http://127.0.0.1:6800/jsonrpc</code>）和随机生成的 RPC Secret 返回给扩展。扩展随后将 RPC 地址和 Secret 保存在本地 <code>chrome.storage.local</code>，用于向同一台电脑上的回环 aria2 JSON-RPC 发送认证请求；状态、错误响应和普通日志不返回 Secret，Secret 不会发送给 FastDownload 发布者、开发者服务器、分析平台或广告平台。用户仍可在“高级连接设置”中切换手动连接并自行填写/清除 RPC Secret。</li>
+  <li>Windows 图形安装程序在本机 <code>%LOCALAPPDATA%\\FastDownload</code> 下生成并保存 RPC Secret（<code>config\\secret.txt</code> 及配置中的认证值），并限制为当前 Windows 用户 ACL 可访问；aria2 RPC 仅监听本机回环地址（<code>rpc-listen-all=false</code>），不开放非回环监听。Native Host 与 aria2 的日志/会话/下载记录仅保存在本机当前用户目录，不上传到云端。</li>
+  <li>下载 URL 会发送给本机 aria2；aria2 随后直接向用户选择的目标下载服务器发起请求。目标服务器按其自身政策处理请求信息（如 IP 地址、请求 URL 和请求头）。右键提交时来源页面地址可能作为 Referer 发送给目标下载服务器。</li>
+  <li>扩展历史和状态会脱敏 URL 凭据/查询串；aria2 本地 <code>data\\session.txt</code>、日志和下载文件由用户本机 aria2 与 Windows 管理，并限制为当前 Windows 用户 ACL 可访问。它们是本地明文/文件边界，不会同步到开发者或第三方云端；保留时间取决于本机配置和用户文件管理。</li>
+  <li>站点 API Token 在本地扩展存储中为非加密存储，不会发送给开发者；只会在用户配置的精确 HTTPS 站点的扩展预检请求中使用（<code>Authorization: Bearer ...</code>），跨域重定向时浏览器会移除该头，交给本机 aria2 的最终签名地址不含 Token。</li>
+</ul>
+
+<h2>3. 权限用途与可选权限</h2>
+<ul>
+  <li><code>nativeMessaging</code>（1.2.0 新增静态权限）：仅用于与本机安装的 FastDownload Native Host 通信，实现本地下载引擎的自动检测、认证和连接，以及启动/修复本地受管服务；只允许官方扩展 ID，Host 只接受固定命令，不用于收集数据或访问网站。若用户未安装配套 Host 或切换为手动连接，该权限不会被用于远程通信。</li>
+  <li><code>contextMenus</code>：提供右键菜单“使用 FastDownload 下载”。</li>
+  <li><code>storage</code>：保存本机设置、连接方式、RPC Secret、历史、自动接管临时状态和可选站点授权规则。</li>
+  <li><code>alarms</code>：Service Worker 被回收后定期恢复监控与历史同步。</li>
+  <li>可选 <code>downloads</code>：仅在用户开启“自动接管浏览器下载”并授权后，处理新下载的 URL 和必要状态以执行暂停、恢复或取消；自动接管默认关闭。</li>
+  <li>可选 <code>webRequest</code>：仅在用户保存站点授权或点击“启用 CDN 域名检测”时按用户手势请求；仅在扩展自身下载预检进行期间惰性安装 HTTPS 监听，按待观察 URL/多跳链和扩展自身 <code>initiator</code> 严格匹配，预检结束立即移除。它只用于识别扩展自身预检的跳转域名/错误，不读取 Cookie 或请求头，不监听空闲浏览活动。</li>
+  <li>可选网站权限（<code>optional_host_permissions</code>）：仅在用户操作时按精确 origin 请求——更新链接时的新旧链接 origin、用户保存的站点授权（精确 HTTPS 站点及显式勾选的同站子域名）、实际跳转到外部 CDN 且用户点击授权按钮时的精确 <code>https://&lt;host&gt;/*</code>。不申请所有网站权限。</li>
+  <li>静态 host 权限仅 <code>http://127.0.0.1/*</code>、<code>http://localhost/*</code>，用于连接本机 aria2。扩展不读取网页正文、表单内容、Cookies、密码、标签页列表或浏览器的网页访问历史。</li>
+</ul>
+
+<h2>4. 第三方服务、广告和分析</h2>
+<p>扩展、Native Host 与管理组件不包含广告、分析 SDK、遥测、追踪像素或远程代码，不向第三方出售或共享用户数据。用户主动下载时，目标下载服务器会按其自身政策处理用户发起的下载请求。站点授权请求只会发往用户配置的精确 HTTPS 站点/实际授权的外部 CDN origin。自动连接只访问本机回环 RPC 与本机 Host，不建立开发者远程服务连接。</p>
+
+<h2>5. 安全与用户控制</h2>
+<p>建议 aria2 RPC 仅监听本机回环地址并使用独立随机 Secret；Windows 数据/session/日志目录仅当前 Windows 用户可访问。生产 Native Host 只接受官方扩展 ID 的固定命令，拒绝其他扩展、开发用 ID 或格式异常调用；状态和错误消息不包含 Secret。用户可以随时在“设置”中切换为手动连接、清空 RPC Secret、关闭自动接管、删除站点授权规则、在 Microsoft Edge 扩展设置中撤销网站访问权限/<code>downloads</code>/<code>webRequest</code> 等可选权限，或在站点账户页撤销 API Token；也可以停止 aria2 或移除扩展。移除扩展或 Windows 安装中的相应数据会删除本地浏览器/本机存储数据；FastDownload 卸载器默认保留本机配置/历史，用户选择“同时删除设置和历史”时只清理明确属于 FastDownload 的本地配置/状态文件，不会删除用户下载目录或下载文件（包括自定义下载目录）；Edge 浏览器 profile 内的扩展存储由浏览器/用户移除扩展时管理。</p>
+
+<h2>6. 儿童隐私与政策更新</h2>
+<p>FastDownload 不面向 13 岁以下儿童，也不会有意收集儿童信息。重大变更将在新版本和本政策中反映；旧版本隐私说明继续在本页下方存档。</p>
+
+<h2>7. 联系方式</h2>
+<p>发布者名称：<strong>FastDownload</strong><br>联系邮箱：<a href="mailto:zhangsanlisi5060@163.com">zhangsanlisi5060@163.com</a></p>
+</section>
+
+<section id="v110">
+<h2>历史版本（1.1.0）隐私政策存档</h2>
+<p class="meta">生效日期：2026 年 12 月 18 日 · 适用于 FastDownload 1.1.0（Microsoft Edge 扩展 ID <code>mfcdlgoeofmeagflclgafbfbfclbhaio</code>）· 发布者：FastDownload · 联系邮箱：<a href="mailto:zhangsanlisi5060@163.com">zhangsanlisi5060@163.com</a>。若你已使用 FastDownload 1.2.0 或更高版本，请以本页上方的 1.2.0 隐私政策为准。</p>
 
 <p>FastDownload 是一个本地下载管理器的 Microsoft Edge 配套扩展：它把用户主动选择或粘贴的 HTTP/HTTPS 下载链接发送给同一台 Windows 电脑上运行的 aria2 引擎，管理本地下载历史，可选接管浏览器下载，并可为需要 API Token 的站点配置本地站点授权。FastDownload 需要用户在 Windows 上安装并运行配套的 FastDownload Windows 安装包（包含 FastDownload-patched aria2 1.37.0）；扩展本身不包含下载引擎，也没有开发者运营的远程服务器。</p>
 
@@ -54,9 +100,11 @@
 <h2>7. 联系方式</h2>
 <p>发布者名称：<strong>FastDownload</strong><br>联系邮箱：<a href="mailto:zhangsanlisi5060@163.com">zhangsanlisi5060@163.com</a></p>
 
+</section>
+
 <section id="v100">
-<h2>8. 旧版本（1.0.0）隐私说明（历史版本存档）</h2>
-<p class="meta">生效日期：2026 年 12 月 12 日 · 适用于仍在使用 FastDownload 1.0.0 的扩展用户。若你已使用 1.1.0 或更高版本，请以本页上方的 1.1.0 隐私政策为准。</p>
+<h2>旧版本（1.0.0）隐私说明（历史版本存档）</h2>
+<p class="meta">生效日期：2026 年 12 月 12 日 · 适用于仍在使用 FastDownload 1.0.0 的扩展用户。若你已使用 1.2.0 或 1.1.0，请以本页上方对应版本隐私政策为准。</p>
 <p>FastDownload 是一个将用户主动选择的 HTTP/HTTPS 下载链接发送给用户自己电脑上的 aria2 下载服务的本地工具。本政策说明 Microsoft Edge 扩展如何处理信息。</p>
 <h3>1. 处理的信息</h3>
 <p>扩展在本地处理用户主动通过右键菜单选择或粘贴的下载 URL、右键来源页面地址（可作为 Referer）、本机 aria2 返回的任务名称和状态、用户下载设置，以及用户输入的 RPC Secret。若用户主动开启自动接管并授予可选的 downloads 权限，扩展还会处理新建浏览器下载的 URL 和必要状态，以执行暂停、恢复或取消操作。自动接管默认关闭。</p>
